@@ -5,7 +5,7 @@ const jwt = require("jsonwebtoken");
 async function userregistration(req,res){
     try{
         const {name , email , password , role} = req.body;
-        if (!name || !email || !password ){
+        if ( !name || !email || !password ){
             return res.status(400).json({
                 message : "Where the name , email & password should not be empty"
             });
