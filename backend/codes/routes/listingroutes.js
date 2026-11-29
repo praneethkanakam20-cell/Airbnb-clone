@@ -1,0 +1,10 @@
+const express = require("express");
+const router = express.Router();
+const auth = require("../middleware/authmiddleware");
+const {createonelist , getalllist,getsinglelist,updatelist,deletelist} = require("../controllers/listingcontroller");
+router.get("/all-lists",getalllist);
+router.get("/:id",getsinglelist);
+router.post("/create-list",auth,createonelist);
+router.put("/:id",auth,updatelist);
+router.delete("/:id",auth,deletelist);
+module.exports=router;

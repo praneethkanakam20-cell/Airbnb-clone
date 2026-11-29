@@ -9,7 +9,7 @@ async function createonelist(req,res){
         });
     }
     try{
-        const listdb = await Listing.create(listing);
+        const listdb = await Listing.create({...listing,host : req.user.id});
         res.status(201).json({
             message : "Listing was created successfully",
             data : listdb
