@@ -13,6 +13,6 @@ async function mongoconnect() {
 mongoconnect();
 app.use("/api/users",userRoutes);
 app.use("/api/listing",listroutes);
-app.listen(3000,()=>{
+app.listen(5000,()=>{
     console.log(`server is running on the port ${3000}..`);
 });

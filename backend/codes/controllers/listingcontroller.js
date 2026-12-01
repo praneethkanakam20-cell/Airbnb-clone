@@ -70,6 +70,26 @@ async function getsinglelist(req,res){
 // update list 
 async function updatelist(req,res){
     try{
+        const listing = await Listing.findById(req.params.id);
+
+        if (!listing) {
+            return res.status(404).json({
+                success: false,
+                message: "Listing not found"
+            });
+        }
+
+        if (listing.host.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You cannot update another host's listing"
+            });
+        }
+
+        Object.assign(listing, req.body);
+
+        await listing.save();
+        
         const newlist = await Listing.findByIdAndUpdate(req.params.id,req.body,{
             new : true ,
             runValidators : true
@@ -93,6 +113,23 @@ async function updatelist(req,res){
 //delete a list 
 async function deletelist(req,res) {
     try{
+        const listing = await Listing.findById(req.params.id);
+
+        if (!listing) {
+            return res.status(404).json({
+                success: false,
+                message: "Listing not found"
+            });
+        }
+
+        if (listing.host.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You cannot delete another host's listing"
+            });
+        }
+
+        await listing.deleteOne();
         const list = await Listing.findByIdAndDelete(req.params.id);
         if (!list){
             return res.status(400).json({

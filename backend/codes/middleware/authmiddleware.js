@@ -1,4 +1,5 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/user");
 async function auth(req,res,next) {
     try{
         const authheader = req.headers.authorization;
@@ -11,8 +12,14 @@ async function auth(req,res,next) {
         const decoded = jwt.verify(
             token,process.env.JWT_SECRET
         );
-        req.user = decoded;
-        next()
+        const user = await User.findById(decoded.id).select("-password");
+        if (!user){
+            return res.status(401).json({
+                message : "User not found"
+            });
+        }
+        req.user = user;
+        next();
     }catch(error){
         console.log(error);
         res.status(401).json({
