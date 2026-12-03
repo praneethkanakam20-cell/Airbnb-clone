@@ -4,7 +4,7 @@ async function auth(req,res,next) {
     try{
         const authheader = req.headers.authorization;
         if (!authheader || !authheader.startsWith("Bearer ")){
-            res.status(401).json({
+            return res.status(401).json({
                 message : "Un-authorized access"
             });
         }

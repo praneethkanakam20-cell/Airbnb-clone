@@ -1,13 +1,20 @@
 function Home() {
     return (
-        <div>
-            <h1>Welcome to Airbnb Clone</h1>
+        <div className="home-container">
 
-            <p>Find your perfect stay anywhere in the world.</p>
+            <div className="hero-section">
+                <h1>Find your next stay</h1>
+                <p>
+                    Discover comfortable places around the world.
+                </p>
+            </div>
 
-            <h2>Explore Popular Stays</h2>
+            <h2 className="home-title">
+                Explore Properties
+            </h2>
 
-            <p>Discover amazing places to stay.</p>
+            <p>Properties will appear here.</p>
+
         </div>
     );
 }
