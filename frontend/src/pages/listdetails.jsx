@@ -4,6 +4,8 @@ import { useParams, Link } from "react-router-dom";
 import API from "../services/service";
 
 function ListingDetails() {
+
+    // URL nunchi listing ID receive chestham
     const { id } = useParams();
 
     const [listing, setListing] = useState(null);
@@ -11,77 +13,87 @@ function ListingDetails() {
     const [error, setError] = useState("");
 
     useEffect(() => {
+
         const fetchListing = async () => {
             try {
                 const response = await API.get(`/listing/${id}`);
+
                 setListing(response.data.data);
-            } catch (err) {
-                console.error(err);
-                setError("Unable to find this property.");
+
+            } catch (error) {
+                console.log(error);
+                setError("Unable to load property details.");
             } finally {
                 setLoading(false);
             }
         };
 
         fetchListing();
+
     }, [id]);
 
     if (loading) {
-        return <p className="status-message">Loading property...</p>;
+        return <p className="status-message">Loading property details...</p>;
     }
 
-    if (error || !listing) {
-        return <p className="status-message error-message">{error || "Property not found."}</p>;
+    if (error) {
+        return <p className="status-message error-message">{error}</p>;
     }
 
-    const image = listing.images?.[0];
+    if (!listing) {
+        return <p className="status-message">Property not found.</p>;
+    }
 
     return (
         <main className="details-container">
-            <Link to="/" className="back-link">← Back to properties</Link>
 
-            <div className="details-heading">
+            <Link to="/" className="back-link">
+                ← Back to properties
+            </Link>
+
+            <div className="details-header">
                 <div>
-                    <span className="eyebrow">{listing.category}</span>
+                    <span className="section-label">
+                        {listing.category}
+                    </span>
+
                     <h1>{listing.title}</h1>
-                    <p>{listing.location}</p>
-                </div>
-                <strong>
-                    ₹{Number(listing.price).toLocaleString("en-IN")} / night
-                </strong>
-            </div>
 
-            <div className="details-image">
-                {image && /^https?:\/\//i.test(image) ? (
-                    <img src={image} alt={listing.title} />
-                ) : (
-                    <div className="image-placeholder">
-                        <span>{listing.category}</span>
-                        <strong>⌂</strong>
-                    </div>
-                )}
-            </div>
-
-            <section className="details-content">
-                <div>
-                    <h2>About this place</h2>
-                    <p>{listing.description}</p>
-                    <p className="host-info">
-                        Hosted by {listing.host?.name || "Host"}
+                    <p className="details-location">
+                        {listing.location}
                     </p>
                 </div>
 
-                <aside className="booking-card">
-                    <h3>
-                        ₹{Number(listing.price).toLocaleString("en-IN")}
-                        <span> / night</span>
-                    </h3>
-                    <p>Booking dates and availability will be added in the booking module.</p>
-                    <button type="button" className="auth-submit" disabled>
-                        Booking coming soon
-                    </button>
-                </aside>
+                <div className="details-price">
+                    ₹{listing.price.toLocaleString("en-IN")}
+                    <span> / night</span>
+                </div>
+            </div>
+
+            <div className="details-image-placeholder">
+                <span>{listing.category}</span>
+            </div>
+
+            <section className="details-content">
+
+                <div className="details-description-section">
+                    <h2>About this place</h2>
+
+                    <p>{listing.description}</p>
+                </div>
+
+                <div className="host-card">
+                    <span className="section-label">
+                        PROPERTY HOST
+                    </span>
+
+                    <h3>{listing.host?.name || "Host"}</h3>
+
+                    <p>Contact details will be available here.</p>
+                </div>
+
             </section>
+
         </main>
     );
 }

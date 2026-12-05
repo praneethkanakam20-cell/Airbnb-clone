@@ -3,18 +3,20 @@ import { useEffect, useState } from "react";
 import API from "../services/service";
 import ListingCard from "../components/listcard";
 
-function Home() {
+function Home({ searchLocation }) {
     const [listings, setListings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [selectedCategory, setSelectedCategory] = useState("All");
 
+    // Fetch all listings from backend
     useEffect(() => {
         const fetchListings = async () => {
             try {
                 const response = await API.get("/listing/all-lists");
                 setListings(response.data.data || []);
             } catch (err) {
-                console.error(err);
+                console.error("Error fetching listings:", err);
                 setError("Unable to load properties. Please try again.");
             } finally {
                 setLoading(false);
@@ -24,57 +26,97 @@ function Home() {
         fetchListings();
     }, []);
 
+    // Get unique categories from listings
+    const categories = [
+        "All",
+        ...new Set(listings.map((listing) => listing.category).filter(Boolean))
+    ];
+
+    // Filter listings using location and category
+    const filteredListings = listings.filter((listing) => {
+        const matchesLocation = listing.location
+            .toLowerCase()
+            .includes(searchLocation.toLowerCase());
+
+        const matchesCategory =
+            selectedCategory === "All" ||
+            listing.category === selectedCategory;
+
+        return matchesLocation && matchesCategory;
+    });
+
     return (
         <main className="home-container">
 
             <section className="hero-section">
                 <div className="hero-content">
-                    <span className="eyebrow">
-                        YOUR NEXT JOURNEY STARTS HERE
-                    </span>
+                    <span className="hero-label">FIND YOUR PLACE</span>
 
                     <h1>
-                        Find a place<br />
-                        <span>to call your own.</span>
+                        A stay worth <br />
+                        <span>remembering.</span>
                     </h1>
 
                     <p>
-                        From peaceful escapes to city hideaways,
-                        discover stays made for your kind of travel.
+                        Discover beautiful homes, unique spaces
+                        and unforgettable stays around the world.
                     </p>
 
                     <a href="#properties" className="hero-button">
-                        Explore properties <span>→</span>
+                        Explore stays <span>→</span>
                     </a>
                 </div>
 
-                <div className="hero-art">
-                    <div className="hero-art-inner">
-                        <span>THE ART OF</span>
-                        <strong>staying<br />somewhere<br />beautiful.</strong>
-                        <span className="art-line"></span>
+                <div className="hero-decoration">
+                    <div className="hero-circle">
+                        <span>STAY</span>
+                        <strong>somewhere<br />beautiful.</strong>
                     </div>
                 </div>
             </section>
 
             <section className="properties-section" id="properties">
+
                 <div className="section-heading">
                     <div>
-                        <span className="eyebrow">
-                            CURATED SPACES
+                        <span className="section-label">
+                            HANDPICKED FOR YOU
                         </span>
+
                         <h2>Explore properties</h2>
-                        <p>Find your perfect stay, wherever life takes you.</p>
+
+                        <p>
+                            {searchLocation
+                                ? `Showing stays in "${searchLocation}"`
+                                : "Find a place that feels like home."}
+                        </p>
                     </div>
 
                     <span className="property-count">
-                        {listings.length} stays
+                        {filteredListings.length} properties
                     </span>
+                </div>
+
+                {/* Category filters */}
+                <div className="category-filters">
+                    {categories.map((category) => (
+                        <button
+                            key={category}
+                            className={
+                                selectedCategory === category
+                                    ? "category-button active"
+                                    : "category-button"
+                            }
+                            onClick={() => setSelectedCategory(category)}
+                        >
+                            {category}
+                        </button>
+                    ))}
                 </div>
 
                 {loading && (
                     <p className="status-message">
-                        Discovering beautiful stays...
+                        Finding beautiful stays...
                     </p>
                 )}
 
@@ -84,15 +126,25 @@ function Home() {
                     </p>
                 )}
 
-                {!loading && !error && listings.length === 0 && (
-                    <p className="status-message">
-                        No properties available right now.
-                    </p>
+                {!loading && !error && filteredListings.length === 0 && (
+                    <div className="empty-state">
+                        <h3>No properties found</h3>
+                        <p>Try another location or category.</p>
+
+                        <button
+                            className="primary-btn"
+                            onClick={() => {
+                                setSelectedCategory("All");
+                            }}
+                        >
+                            Clear category filter
+                        </button>
+                    </div>
                 )}
 
-                {!loading && !error && listings.length > 0 && (
+                {!loading && !error && filteredListings.length > 0 && (
                     <div className="listing-grid">
-                        {listings.map((listing) => (
+                        {filteredListings.map((listing) => (
                             <ListingCard
                                 key={listing._id}
                                 listing={listing}
@@ -100,7 +152,9 @@ function Home() {
                         ))}
                     </div>
                 )}
+
             </section>
+
         </main>
     );
 }

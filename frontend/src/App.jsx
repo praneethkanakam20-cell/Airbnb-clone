@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/navigationbar";
@@ -8,12 +9,18 @@ import Register from "./pages/Registerpage";
 import ListingDetails from "./pages/listdetails";
 
 function App() {
+    const [searchLocation, setSearchLocation] = useState("");
+
     return (
         <BrowserRouter>
-            <Navbar />
+            <Navbar onSearch={setSearchLocation} />
 
             <Routes>
-                <Route path="/" element={<Home />} />
+                <Route
+                    path="/"
+                    element={<Home searchLocation={searchLocation} />}
+                />
+
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/listing/:id" element={<ListingDetails />} />
