@@ -1314,3 +1314,80 @@ input:focus-visible {
         width: 85px;
     }
 }
+
+/* =====================================
+   ADVANCED FILTERS
+===================================== */
+
+.advanced-filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 20px;
+    margin-bottom: 30px;
+    background-color: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+}
+
+.price-filter,
+.sort-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.price-filter label,
+.sort-filter label {
+    color: var(--brown);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.price-filter input,
+.sort-filter select {
+    min-width: 145px;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background-color: var(--ivory);
+    color: var(--brown);
+    outline: none;
+    font-size: 13px;
+}
+
+.price-filter input:focus,
+.sort-filter select:focus {
+    border-color: var(--terracotta);
+    box-shadow: 0 0 0 3px rgba(183, 101, 74, 0.10);
+}
+
+.clear-filter-button {
+    padding: 11px 18px;
+    border: 1px solid var(--terracotta);
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--terracotta-dark);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.clear-filter-button:hover {
+    background-color: var(--terracotta);
+    color: #FFFFFF;
+}
+
+@media (max-width: 650px) {
+    .advanced-filters {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .price-filter input,
+    .sort-filter select {
+        width: 100%;
+    }
+}

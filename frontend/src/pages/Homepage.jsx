@@ -3,54 +3,175 @@ import { useEffect, useState } from "react";
 import API from "../services/service";
 import ListingCard from "../components/listcard";
 
-function Home({ searchLocation }) {
+function Home({ searchLocation = "" }) {
+
+    // =====================================
+    // 1. STATES
+    // =====================================
+
     const [listings, setListings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
     const [selectedCategory, setSelectedCategory] = useState("All");
 
-    // Fetch all listings from backend
+    const [minPrice, setMinPrice] = useState("");
+    const [maxPrice, setMaxPrice] = useState("");
+
+    const [sortBy, setSortBy] = useState("default");
+
+
+    // =====================================
+    // 2. FETCH LISTINGS FROM BACKEND
+    // =====================================
+
     useEffect(() => {
+
         const fetchListings = async () => {
+
             try {
+
                 const response = await API.get("/listing/all-lists");
+
                 setListings(response.data.data || []);
+
             } catch (err) {
+
                 console.error("Error fetching listings:", err);
+
                 setError("Unable to load properties. Please try again.");
+
             } finally {
+
                 setLoading(false);
+
             }
         };
 
         fetchListings();
+
     }, []);
 
-    // Get unique categories from listings
+
+    // =====================================
+    // 3. GET UNIQUE CATEGORIES
+    // =====================================
+
     const categories = [
         "All",
-        ...new Set(listings.map((listing) => listing.category).filter(Boolean))
+        ...new Set(
+            listings
+                .map((listing) => listing.category)
+                .filter(Boolean)
+        )
     ];
 
-    // Filter listings using location and category
-    const filteredListings = listings.filter((listing) => {
-        const matchesLocation = listing.location
-            .toLowerCase()
-            .includes(searchLocation.toLowerCase());
 
+    // =====================================
+    // 4. FILTER LISTINGS
+    // =====================================
+
+    const normalizedSearch = searchLocation.trim().toLowerCase();
+
+    const filteredListings = listings.filter((listing) => {
+
+        // Location filtering
+        const listingLocation = (listing.location || "")
+            .trim()
+            .toLowerCase();
+
+        const matchesLocation =
+            normalizedSearch === "" ||
+            listingLocation.includes(normalizedSearch);
+
+
+        // Category filtering
         const matchesCategory =
             selectedCategory === "All" ||
             listing.category === selectedCategory;
 
-        return matchesLocation && matchesCategory;
+
+        // Price filtering
+        const minimum = minPrice === ""
+            ? 0
+            : Number(minPrice);
+
+        const maximum = maxPrice === ""
+            ? Infinity
+            : Number(maxPrice);
+
+        const matchesPrice =
+            listing.price >= minimum &&
+            listing.price <= maximum;
+
+
+        // All conditions must be true
+        return (
+            matchesLocation &&
+            matchesCategory &&
+            matchesPrice
+        );
+
     });
 
+
+    // =====================================
+    // 5. SORT LISTINGS
+    // =====================================
+
+    const sortedListings = [...filteredListings].sort((a, b) => {
+
+        if (sortBy === "low-to-high") {
+
+            return a.price - b.price;
+
+        }
+
+        if (sortBy === "high-to-low") {
+
+            return b.price - a.price;
+
+        }
+
+        return 0;
+
+    });
+
+
+    // =====================================
+    // 6. CLEAR FILTERS
+    // =====================================
+
+    const clearFilters = () => {
+
+        setSelectedCategory("All");
+
+        setMinPrice("");
+
+        setMaxPrice("");
+
+        setSortBy("default");
+
+    };
+
+
+    // =====================================
+    // 7. JSX RETURN
+    // =====================================
+
     return (
+
         <main className="home-container">
 
+            {/* HERO SECTION */}
+
             <section className="hero-section">
+
                 <div className="hero-content">
-                    <span className="hero-label">FIND YOUR PLACE</span>
+
+                    <span className="hero-label">
+                        FIND YOUR PLACE
+                    </span>
 
                     <h1>
                         A stay worth <br />
@@ -65,98 +186,278 @@ function Home({ searchLocation }) {
                     <a href="#properties" className="hero-button">
                         Explore stays <span>→</span>
                     </a>
+
                 </div>
 
+
                 <div className="hero-decoration">
+
                     <div className="hero-circle">
+
                         <span>STAY</span>
-                        <strong>somewhere<br />beautiful.</strong>
+
+                        <strong>
+                            somewhere<br />
+                            beautiful.
+                        </strong>
+
                     </div>
+
                 </div>
+
             </section>
+
+
+            {/* PROPERTIES SECTION */}
 
             <section className="properties-section" id="properties">
 
+
+                {/* SECTION HEADING */}
+
                 <div className="section-heading">
+
                     <div>
+
                         <span className="section-label">
                             HANDPICKED FOR YOU
                         </span>
 
-                        <h2>Explore properties</h2>
+                        <h2>
+                            Explore properties
+                        </h2>
 
                         <p>
-                            {searchLocation
-                                ? `Showing stays in "${searchLocation}"`
+                            {searchLocation.trim()
+                                ? `Showing stays in "${searchLocation.trim()}"`
                                 : "Find a place that feels like home."}
                         </p>
+
                     </div>
 
+
                     <span className="property-count">
-                        {filteredListings.length} properties
+
+                        {sortedListings.length} properties
+
                     </span>
+
                 </div>
 
-                {/* Category filters */}
+
+                {/* CATEGORY FILTER */}
+
                 <div className="category-filters">
+
                     {categories.map((category) => (
+
                         <button
                             key={category}
+
                             className={
                                 selectedCategory === category
                                     ? "category-button active"
                                     : "category-button"
                             }
+
                             onClick={() => setSelectedCategory(category)}
                         >
+
                             {category}
+
                         </button>
+
                     ))}
+
                 </div>
 
+
+                {/* PRICE AND SORT FILTERS */}
+
+                <div className="advanced-filters">
+
+
+                    {/* MINIMUM PRICE */}
+
+                    <div className="price-filter">
+
+                        <label>
+                            Minimum Price (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            placeholder="Min price"
+
+                            value={minPrice}
+
+                            onChange={(e) => {
+
+                                setMinPrice(e.target.value);
+
+                            }}
+                        />
+
+                    </div>
+
+
+                    {/* MAXIMUM PRICE */}
+
+                    <div className="price-filter">
+
+                        <label>
+                            Maximum Price (₹)
+                        </label>
+
+                        <input
+                            type="number"
+                            min="0"
+                            placeholder="Max price"
+
+                            value={maxPrice}
+
+                            onChange={(e) => {
+
+                                setMaxPrice(e.target.value);
+
+                            }}
+                        />
+
+                    </div>
+
+
+                    {/* SORTING */}
+
+                    <div className="sort-filter">
+
+                        <label>
+                            Sort by
+                        </label>
+
+                        <select
+                            value={sortBy}
+
+                            onChange={(e) => {
+
+                                setSortBy(e.target.value);
+
+                            }}
+                        >
+
+                            <option value="default">
+                                Default
+                            </option>
+
+                            <option value="low-to-high">
+                                Price: Low to High
+                            </option>
+
+                            <option value="high-to-low">
+                                Price: High to Low
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    {/* CLEAR FILTERS */}
+
+                    <button
+                        className="clear-filter-button"
+
+                        onClick={clearFilters}
+                    >
+
+                        Clear filters
+
+                    </button>
+
+                </div>
+
+
+                {/* LOADING STATE */}
+
                 {loading && (
+
                     <p className="status-message">
                         Finding beautiful stays...
                     </p>
+
                 )}
 
-                {error && (
+
+                {/* ERROR STATE */}
+
+                {!loading && error && (
+
                     <p className="status-message error-message">
                         {error}
                     </p>
+
                 )}
 
-                {!loading && !error && filteredListings.length === 0 && (
-                    <div className="empty-state">
-                        <h3>No properties found</h3>
-                        <p>Try another location or category.</p>
 
-                        <button
-                            className="primary-btn"
-                            onClick={() => {
-                                setSelectedCategory("All");
-                            }}
-                        >
-                            Clear category filter
-                        </button>
-                    </div>
-                )}
+                {/* EMPTY STATE */}
 
-                {!loading && !error && filteredListings.length > 0 && (
-                    <div className="listing-grid">
-                        {filteredListings.map((listing) => (
-                            <ListingCard
-                                key={listing._id}
-                                listing={listing}
-                            />
-                        ))}
-                    </div>
-                )}
+                {!loading &&
+                    !error &&
+                    sortedListings.length === 0 && (
+
+                        <div className="empty-state">
+
+                            <h3>
+                                No properties found
+                            </h3>
+
+                            <p>
+                                {normalizedSearch
+                                    ? `No stays available in "${searchLocation.trim()}". Try another location.`
+                                    : "No properties match your selected filters."}
+                            </p>
+
+                            <button
+                                className="primary-btn"
+                                onClick={clearFilters}
+                            >
+
+                                Clear filters
+
+                            </button>
+
+                        </div>
+
+                    )}
+
+
+                {/* DISPLAY PROPERTY CARDS */}
+
+                {!loading &&
+                    !error &&
+                    sortedListings.length > 0 && (
+
+                        <div className="listing-grid">
+
+                            {sortedListings.map((listing) => (
+
+                                <ListingCard
+                                    key={listing._id}
+                                    listing={listing}
+                                />
+
+                            ))}
+
+                        </div>
+
+                    )}
 
             </section>
 
         </main>
+
     );
+
 }
 
 export default Home;
