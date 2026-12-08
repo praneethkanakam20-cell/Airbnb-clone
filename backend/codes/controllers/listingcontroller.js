@@ -146,4 +146,26 @@ async function deletelist(req,res) {
         });
     }
 }
-module.exports={createonelist,getalllist,getsinglelist,updatelist,deletelist};
+async function getMyListings(req, res) {
+    try {
+        const listings = await Listing.find({
+            host: req.user._id
+        }).sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            count: listings.length,
+            data: listings
+        });
+
+    } catch (error) {
+        console.log("Get My Listings Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to fetch your listings"
+        });
+    }
+}
+
+module.exports={createonelist,getalllist,getsinglelist,updatelist,deletelist,getMyListings};

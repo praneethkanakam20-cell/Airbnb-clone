@@ -3,7 +3,7 @@ const bookingschema = mongoose.Schema({
     user : {
         type : mongoose.Schema.Types.ObjectId,
         ref : "User",
-        require : true
+        required : true
     },
     listing : {
         type : mongoose.Schema.Types.ObjectId,
@@ -27,6 +27,6 @@ const bookingschema = mongoose.Schema({
         enum : ["pending","confirmed","cancelled"],
         required : true 
     },
-} , {timeStamps : true});
+} , {timestamps : true});
 const Booking = mongoose.model("Booking",bookingschema);
 module.exports=Booking;

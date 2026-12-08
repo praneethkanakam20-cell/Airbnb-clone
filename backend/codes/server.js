@@ -4,6 +4,7 @@ const mongodb = require("./mongodbcrt/db");
 const cors = require("cors");
 const userRoutes = require("./routes/userroutes");
 const listroutes = require("./routes/listingroutes");
+const bookingRoutes = require("./routes/bookingRoutes");
 const app = express();
 app.use(express.json());
 app.use(cors());
@@ -13,6 +14,7 @@ async function mongoconnect() {
 mongoconnect();
 app.use("/api/users",userRoutes);
 app.use("/api/listing",listroutes);
+app.use("/api/bookings", bookingRoutes);
 app.listen(5000,()=>{
     console.log(`server is running on the port ${3000}..`);
 });

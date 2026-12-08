@@ -17,6 +17,10 @@ const listingschema = mongoose.Schema({
         type : Number,
         required : true
     },
+    bookingVersion: {
+        type: Number,
+        default: 0
+    },
     images : [{
         type : String
     }],

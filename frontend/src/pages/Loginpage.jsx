@@ -23,16 +23,31 @@ function Login() {
                 password
             });
 
-            const token = response.data.token;
+            // Backend response data
+            const { token, user } = response.data;
 
-            if (token) {
-                localStorage.setItem("token", token);
+            if (!token || !user) {
+                throw new Error("Invalid login response");
             }
 
-            navigate("/");
+            // Save token and user details
+            localStorage.setItem("token", token);
+            localStorage.setItem("user", JSON.stringify(user));
+            window.dispatchEvent(new Event("auth-change"));
+            // Role-based navigation
+            if (user.role === "host") {
+                navigate("/host-dashboard");
+            } else {
+                navigate("/");
+            }
+
         } catch (err) {
+            console.error("Login Error:", err);
+
             setError(
-                err.response?.data?.message || "Login failed. Please try again."
+                err.response?.data?.message ||
+                err.message ||
+                "Login failed. Please try again."
             );
         } finally {
             setLoading(false);

@@ -1,9 +1,10 @@
 const express = require("express");
 const router = express.Router();
 const auth = require("../middleware/authmiddleware");
-const {createonelist , getalllist,getsinglelist,updatelist,deletelist} = require("../controllers/listingcontroller");
+const {createonelist , getalllist,getsinglelist,updatelist,deletelist,getMyListings} = require("../controllers/listingcontroller");
 const rolemiddleware = require("../middleware/rolemiddleware");
 router.get("/all-lists",getalllist);
+router.get("/my-listings",auth,rolemiddleware("host"),getMyListings);
 router.get("/:id",getsinglelist);
 router.post("/create-list",auth,rolemiddleware("host"),createonelist);
 router.put("/:id",auth,rolemiddleware("host"),updatelist);

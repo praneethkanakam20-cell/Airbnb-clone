@@ -1,55 +1,135 @@
 
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
 function Navbar({ onSearch }) {
-    const [location, setLocation] = useState("");
+    const navigate = useNavigate();
 
-    const handleSearch = (event) => {
-        event.preventDefault();
-        onSearch(location.trim());
+    const [location, setLocation] = useState("");
+    const [date, setDate] = useState("");
+    const [guests, setGuests] = useState(1);
+
+    const [user, setUser] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem("user") || "null");
+        } catch {
+            return null;
+        }
+    });
+
+    useEffect(() => {
+        const updateUser = () => {
+            try {
+                setUser(JSON.parse(localStorage.getItem("user") || "null"));
+            } catch {
+                setUser(null);
+            }
+        };
+
+        window.addEventListener("auth-change", updateUser);
+
+        return () => {
+            window.removeEventListener("auth-change", updateUser);
+        };
+    }, []);
+
+    const handleSearch = (e) => {
+        e.preventDefault();
+
+        onSearch?.(location.trim());
+        navigate("/");
+    };
+
+    const handleLogout = () => {
+        localStorage.removeItem("token");
+        localStorage.removeItem("user");
+
+        setUser(null);
+        navigate("/login");
     };
 
     return (
-        <header className="navbar">
-            <Link to="/" className="logo">
+        <nav className="navbar">
+
+            <Link to="/" className="navbar-brand">
                 stay<span>scape.</span>
             </Link>
 
-            <form className="search-bar" onSubmit={handleSearch}>
-                <div className="search-item location-search">
-                    <small>WHERE</small>
+            <form className="navbar-search" onSubmit={handleSearch}>
+
+                <div className="search-field where-field">
+                    <label>WHERE</label>
                     <input
                         type="text"
                         placeholder="Search destination"
                         value={location}
-                        onChange={(event) => setLocation(event.target.value)}
+                        onChange={(e) => setLocation(e.target.value)}
                     />
                 </div>
 
-                <div className="search-item">
-                    <small>WHEN</small>
-                    <span>Any week</span>
+                <div className="search-field">
+                    <label>WHEN</label>
+                    <input
+                        type="date"
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                    />
                 </div>
 
-                <div className="search-item">
-                    <small>WHO</small>
-                    <span>Add guests</span>
+                <div className="search-field">
+                    <label>WHO</label>
+                    <input
+                        type="number"
+                        min="1"
+                        max="20"
+                        value={guests}
+                        onChange={(e) => setGuests(e.target.value)}
+                        aria-label="Number of guests"
+                    />
                 </div>
 
-                <button className="search-button" type="submit">
+                <button type="submit" className="search-button">
                     Search
                 </button>
+
             </form>
 
-            <div className="nav-links">
-                <Link to="/login">Login</Link>
+            <div className="navbar-actions">
 
-                <Link to="/register" className="register-button">
-                    Sign up
-                </Link>
+                {user ? (
+                    <>
+                        {user.role === "host" && (
+                            <Link to="/host-dashboard" className="navbar-link">
+                                Host Dashboard
+                            </Link>
+                        )}
+
+                        <span className="navbar-user">
+                            Hi, {user.name}
+                        </span>
+
+                        <button
+                            type="button"
+                            className="navbar-logout"
+                            onClick={handleLogout}
+                        >
+                            Logout
+                        </button>
+                    </>
+                ) : (
+                    <>
+                        <Link to="/login" className="navbar-link">
+                            Login
+                        </Link>
+
+                        <Link to="/register" className="navbar-signup">
+                            Sign up
+                        </Link>
+                    </>
+                )}
+
             </div>
-        </header>
+        </nav>
     );
 }
 

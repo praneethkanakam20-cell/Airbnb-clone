@@ -1,107 +1,122 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import API from "../services/service";
+import { registerUser } from "../services/auth";
 
 function Register() {
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [showPassword, setShowPassword] = useState(false);
-    const [error, setError] = useState("");
-    const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: "",
+    role: "guest",
+  });
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setError("");
-        setLoading(true);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
-        try {
-            await API.post("/users/register", {
-                name,
-                email,
-                password
-            });
+  const handleChange = (e) => {
+    const { name, value } = e.target;
 
-            navigate("/login");
-        } catch (err) {
-            setError(
-                err.response?.data?.message || "Registration failed. Try again."
-            );
-        } finally {
-            setLoading(false);
-        }
-    };
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
 
-    return (
-        <main className="auth-page">
-            <section className="auth-card">
-                <span className="eyebrow">JOIN OUR COMMUNITY</span>
-                <h1>Create your account</h1>
-                <p className="auth-subtitle">
-                    Sign up and start discovering places worth remembering.
-                </p>
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-                <form onSubmit={handleSubmit}>
-                    <label htmlFor="name">Full name</label>
-                    <input
-                        id="name"
-                        type="text"
-                        placeholder="Enter your name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        required
-                    />
+    try {
+      await registerUser(formData);
+      navigate("/login");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        "Unable to create account"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                    <label htmlFor="email">Email address</label>
-                    <input
-                        id="email"
-                        type="email"
-                        placeholder="you@example.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        required
-                    />
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1>Create your account</h1>
 
-                    <label htmlFor="password">Password</label>
-                    <div className="password-field">
-                        <input
-                            id="password"
-                            type={showPassword ? "text" : "password"}
-                            placeholder="Create a password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            minLength={6}
-                        />
-                        <button
-                            type="button"
-                            className="password-toggle"
-                            onClick={() => setShowPassword(!showPassword)}
-                        >
-                            {showPassword ? "Hide" : "Show"}
-                        </button>
-                    </div>
+        <p className="auth-subtitle">
+          Join StayScape and discover your next stay
+        </p>
 
-                    {error && <p className="form-error">{error}</p>}
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="name">Full name</label>
+          <input
+            id="name"
+            type="text"
+            name="name"
+            placeholder="Enter your full name"
+            value={formData.name}
+            onChange={handleChange}
+            required
+          />
 
-                    <button
-                        type="submit"
-                        className="auth-submit"
-                        disabled={loading}
-                    >
-                        {loading ? "Creating account..." : "Create account"}
-                    </button>
-                </form>
+          <label htmlFor="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            name="email"
+            placeholder="Enter your email"
+            value={formData.email}
+            onChange={handleChange}
+            required
+          />
 
-                <p className="auth-footer">
-                    Already have an account? <Link to="/login">Log in</Link>
-                </p>
-            </section>
-        </main>
-    );
+          <label htmlFor="password">Password</label>
+          <input
+            id="password"
+            type="password"
+            name="password"
+            placeholder="Create a password"
+            value={formData.password}
+            onChange={handleChange}
+            minLength={6}
+            required
+          />
+
+          <label htmlFor="role">I want to join as</label>
+          <select
+            id="role"
+            name="role"
+            value={formData.role}
+            onChange={handleChange}
+            className="auth-role-select"
+          >
+            <option value="guest">Guest – Book stays</option>
+            <option value="host">Host – List my property</option>
+          </select>
+
+          {error && <p className="form-error">{error}</p>}
+
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
+            {loading ? "Creating account..." : "Create account"}
+          </button>
+        </form>
+
+        <p className="auth-footer">
+          Already have an account?{" "}
+          <Link to="/login">Login</Link>
+        </p>
+      </div>
+    </div>
+  );
 }
 
 export default Register;
