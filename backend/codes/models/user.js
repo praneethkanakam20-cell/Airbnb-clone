@@ -18,6 +18,6 @@ const Userschema = mongoose.Schema({
         enum : ["guest","host"],
         default : "guest"
     }
-},{timeStamp : true});
+},{timestamp : true});
 const User = mongoose.model("User",Userschema);
 module.exports = User;

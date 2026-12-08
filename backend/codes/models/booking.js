@@ -24,7 +24,7 @@ const bookingschema = mongoose.Schema({
     },
     status : {
         type : String,
-        enum : ["pending","confirmed","cancelled"],
+        enum : ["pending","confirmed","completed","cancelled"],
         required : true 
     },
 } , {timestamps : true});

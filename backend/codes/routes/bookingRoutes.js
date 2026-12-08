@@ -5,7 +5,8 @@ const router = express.Router();
 
 const {
     checkAvailability,
-    createBooking
+    createBooking,
+    getMyBookings
 } = require("../controllers/bookingController");
 
 const authMiddleware = require("../middleware/authmiddleware");
@@ -20,6 +21,12 @@ router.post(
     authMiddleware,
     roleMiddleware("guest"),
     createBooking
+);
+router.get(
+    "/my-bookings",
+    authMiddleware,
+    roleMiddleware("guest"),
+    getMyBookings
 );
 
 module.exports = router;

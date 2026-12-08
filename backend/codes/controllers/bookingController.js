@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Booking = require("../models/booking");
 const Listing = require("../models/listing");
+const Review = require("../models/review");
 
 // Check property availability
 async function checkAvailability(req, res) {
@@ -283,7 +284,75 @@ async function createBooking(req, res) {
     }
 }
 
+// =====================================
+// 3. GET LOGGED-IN GUEST BOOKINGS
+// =====================================
+
+const getMyBookings = async (req, res) => {
+    try {
+        // Logged-in guest bookings fetch chestham
+        const bookings = await Booking.find({
+            user: req.user._id
+        })
+            .populate("listing", "title location price images")
+            .sort({ createdAt: -1 });
+
+        // Ee bookings ki already reviews unnayo check chestham
+        const bookingIds = bookings.map((booking) => booking._id);
+
+        const reviewedBookings = await Review.find({
+            booking: { $in: bookingIds }
+        }).select("booking");
+
+        const reviewedIds = new Set(
+            reviewedBookings.map((review) => review.booking.toString())
+        );
+
+        // Review eligibility calculate chestham
+        const data = bookings.map((booking) => {
+            const bookingData = booking.toObject();
+
+            const checkoutDate = new Date(booking.checkOut);
+            const stayCompleted = checkoutDate <= new Date();
+
+            const correctStatus = [
+                "confirmed",
+                "completed"
+            ].includes(booking.status);
+
+            const alreadyReviewed = reviewedIds.has(
+                booking._id.toString()
+            );
+
+            return {
+                ...bookingData,
+                canReview:
+                    stayCompleted &&
+                    correctStatus &&
+                    !alreadyReviewed,
+
+                alreadyReviewed
+            };
+        });
+
+        return res.status(200).json({
+            success: true,
+            count: data.length,
+            data
+        });
+
+    } catch (error) {
+        console.error("Get My Bookings Error:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Unable to fetch your bookings."
+        });
+    }
+};
+
 module.exports = {
     checkAvailability,
-    createBooking
+    createBooking,
+    getMyBookings
 };

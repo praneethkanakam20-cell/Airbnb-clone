@@ -2,48 +2,74 @@
 import { Link } from "react-router-dom";
 
 function ListingCard({ listing }) {
-    const image = listing.images?.[0];
+    const imageUrl = listing.images?.[0];
 
     return (
-        <Link
-            to={`/listing/${listing._id}`}
-            className="listing-card"
-        >
-            <div className="listing-image">
-                {image && /^https?:\/\//i.test(image) ? (
-                    <img src={image} alt={listing.title} />
-                ) : (
-                    <div className="image-placeholder">
-                        <span>{listing.category}</span>
-                        <strong>⌂</strong>
+        <article className="listing-card">
+
+            <Link
+                to={`/listing/${listing._id}`}
+                className="listing-card-link"
+            >
+
+                {/* Property Image */}
+                <div className="listing-image-wrapper">
+
+                    {imageUrl ? (
+                        <img
+                            src={imageUrl}
+                            alt={listing.title}
+                            className="listing-card-image"
+                            loading="lazy"
+                            onError={(e) => {
+                                e.currentTarget.style.display = "none";
+                            }}
+                        />
+                    ) : (
+                        <div className="listing-image-fallback">
+                            <span>{listing.category}</span>
+                        </div>
+                    )}
+
+                    {/* Dark gradient overlay */}
+                    <div className="listing-image-overlay"></div>
+
+                    {/* Category floating badge */}
+                    <span className="listing-category-float">
+                        {listing.category}
+                    </span>
+
+                    {/* Location and price */}
+                    <div className="listing-card-info">
+
+                        <div className="listing-location-float">
+                            <span className="location-icon">⌖</span>
+                            <span>{listing.location}</span>
+                        </div>
+
+                        <div className="listing-price-float">
+                            ₹{Number(listing.price).toLocaleString("en-IN")}
+                            <small> / night</small>
+                        </div>
+
                     </div>
-                )}
 
-                <span className="category-badge">
-                    {listing.category}
-                </span>
-            </div>
-
-            <div className="listing-info">
-                <div className="listing-title-row">
-                    <h3>{listing.title}</h3>
-                    <span className="rating">★ New</span>
                 </div>
 
-                <p className="listing-location">
-                    {listing.location}
-                </p>
+                {/* Property details below image */}
+                <div className="listing-card-content">
 
-                <p className="listing-description">
-                    {listing.description}
-                </p>
+                    <h3>{listing.title}</h3>
 
-                <p className="listing-price">
-                    ₹{Number(listing.price).toLocaleString("en-IN")}
-                    <span> / night</span>
-                </p>
-            </div>
-        </Link>
+                    <p>
+                        {listing.description}
+                    </p>
+
+                </div>
+
+            </Link>
+
+        </article>
     );
 }
 

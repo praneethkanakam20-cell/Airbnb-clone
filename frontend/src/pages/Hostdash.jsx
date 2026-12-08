@@ -3,25 +3,21 @@ import { useEffect, useState } from "react";
 import API from "../services/service";
 
 function HostDashboard() {
-    // --------------------------------
-    // 1. INITIAL FORM DATA
-    // --------------------------------
 
+    // 1. INITIAL FORM DATA
     const initialForm = {
         title: "",
         description: "",
         location: "",
+        latitude: "",
+        longitude: "",
         price: "",
         category: "",
         images: ""
     };
 
-    // --------------------------------
     // 2. STATES
-    // --------------------------------
-
     const [listings, setListings] = useState([]);
-
     const [formData, setFormData] = useState(initialForm);
     const [editForm, setEditForm] = useState(initialForm);
 
@@ -34,17 +30,12 @@ function HostDashboard() {
     const [error, setError] = useState("");
     const [message, setMessage] = useState("");
 
-    // --------------------------------
     // 3. FETCH HOST LISTINGS
-    // --------------------------------
-
     const fetchMyListings = async () => {
         try {
             setError("");
 
-            const response = await API.get(
-                "/listing/my-listings"
-            );
+            const response = await API.get("/listing/my-listings");
 
             setListings(response.data.data || []);
 
@@ -65,10 +56,7 @@ function HostDashboard() {
         fetchMyListings();
     }, []);
 
-    // --------------------------------
     // 4. HANDLE CREATE FORM INPUTS
-    // --------------------------------
-
     const handleChange = (e) => {
         const { name, value } = e.target;
 
@@ -78,10 +66,7 @@ function HostDashboard() {
         }));
     };
 
-    // --------------------------------
     // 5. HANDLE EDIT FORM INPUTS
-    // --------------------------------
-
     const handleEditChange = (e) => {
         const { name, value } = e.target;
 
@@ -91,14 +76,20 @@ function HostDashboard() {
         }));
     };
 
-    // --------------------------------
     // 6. PREPARE API PAYLOAD
-    // --------------------------------
-
     const preparePayload = (data) => ({
         title: data.title.trim(),
         description: data.description.trim(),
         location: data.location.trim(),
+
+        latitude: data.latitude === ""
+            ? undefined
+            : Number(data.latitude),
+
+        longitude: data.longitude === ""
+            ? undefined
+            : Number(data.longitude),
+
         price: Number(data.price),
         category: data.category.trim(),
 
@@ -108,11 +99,9 @@ function HostDashboard() {
             .filter(Boolean)
     });
 
-    // --------------------------------
     // 7. VALIDATE FORM
-    // --------------------------------
-
     const validateForm = (data) => {
+
         if (
             !data.title.trim() ||
             !data.description.trim() ||
@@ -128,13 +117,44 @@ function HostDashboard() {
             return "Please enter a valid price.";
         }
 
+        // Latitude validation
+        if (data.latitude !== "") {
+            const latitude = Number(data.latitude);
+
+            if (
+                !Number.isFinite(latitude) ||
+                latitude < -90 ||
+                latitude > 90
+            ) {
+                return "Latitude must be between -90 and 90.";
+            }
+        }
+
+        // Longitude validation
+        if (data.longitude !== "") {
+            const longitude = Number(data.longitude);
+
+            if (
+                !Number.isFinite(longitude) ||
+                longitude < -180 ||
+                longitude > 180
+            ) {
+                return "Longitude must be between -180 and 180.";
+            }
+        }
+
+        // Both coordinates should be entered together
+        if (
+            (data.latitude === "" && data.longitude !== "") ||
+            (data.latitude !== "" && data.longitude === "")
+        ) {
+            return "Please enter both latitude and longitude.";
+        }
+
         return "";
     };
 
-    // --------------------------------
     // 8. CREATE PROPERTY
-    // --------------------------------
-
     const handleCreateListing = async (e) => {
         e.preventDefault();
 
@@ -174,10 +194,7 @@ function HostDashboard() {
         }
     };
 
-    // --------------------------------
     // 9. OPEN EDIT FORM
-    // --------------------------------
-
     const handleEditClick = (listing) => {
         setEditingId(listing._id);
 
@@ -185,6 +202,15 @@ function HostDashboard() {
             title: listing.title || "",
             description: listing.description || "",
             location: listing.location || "",
+
+            latitude: listing.latitude != null
+                ? String(listing.latitude)
+                : "",
+
+            longitude: listing.longitude != null
+                ? String(listing.longitude)
+                : "",
+
             price: String(listing.price ?? ""),
             category: listing.category || "",
 
@@ -202,20 +228,14 @@ function HostDashboard() {
         });
     };
 
-    // --------------------------------
     // 10. CANCEL EDIT
-    // --------------------------------
-
     const handleCancelEdit = () => {
         setEditingId(null);
         setEditForm(initialForm);
         setError("");
     };
 
-    // --------------------------------
     // 11. UPDATE PROPERTY
-    // --------------------------------
-
     const handleUpdateListing = async (e) => {
         e.preventDefault();
 
@@ -259,10 +279,7 @@ function HostDashboard() {
         }
     };
 
-    // --------------------------------
     // 12. DELETE PROPERTY
-    // --------------------------------
-
     const handleDeleteListing = async (id) => {
         const confirmed = window.confirm(
             "Are you sure you want to delete this property?"
@@ -276,17 +293,14 @@ function HostDashboard() {
         try {
             setDeletingId(id);
 
-            // Send delete request to backend
             await API.delete(`/listing/${id}`);
 
-            // Immediately remove property from React state
             setListings((prevListings) =>
                 prevListings.filter(
                     (listing) => listing._id !== id
                 )
             );
 
-            // Close edit form if deleted property is being edited
             if (editingId === id) {
                 setEditingId(null);
                 setEditForm(initialForm);
@@ -307,44 +321,26 @@ function HostDashboard() {
         }
     };
 
-    // --------------------------------
     // 13. RENDER DASHBOARD
-    // --------------------------------
-
     return (
         <div className="host-dashboard">
-
-            {/* DASHBOARD HEADER */}
 
             <div className="dashboard-header">
                 <div>
                     <h1>Host Dashboard</h1>
-                    <p>
-                        Manage your properties and listings.
-                    </p>
+                    <p>Manage your properties and listings.</p>
                 </div>
             </div>
 
-            {/* SUCCESS MESSAGE */}
-
             {message && (
-                <p className="success-message">
-                    {message}
-                </p>
+                <p className="success-message">{message}</p>
             )}
-
-            {/* ERROR MESSAGE */}
 
             {error && (
-                <p className="error-message">
-                    {error}
-                </p>
+                <p className="error-message">{error}</p>
             )}
 
-            {/* --------------------------------
-                CREATE PROPERTY FORM
-            -------------------------------- */}
-
+            {/* CREATE PROPERTY FORM */}
             <div className="create-listing-section">
 
                 <h2>Add New Property</h2>
@@ -379,6 +375,33 @@ function HostDashboard() {
 
                     <input
                         type="number"
+                        name="latitude"
+                        placeholder="Latitude (Example: 16.3067)"
+                        value={formData.latitude}
+                        onChange={handleChange}
+                        min="-90"
+                        max="90"
+                        step="any"
+                    />
+
+                    <input
+                        type="number"
+                        name="longitude"
+                        placeholder="Longitude (Example: 80.4365)"
+                        value={formData.longitude}
+                        onChange={handleChange}
+                        min="-180"
+                        max="180"
+                        step="any"
+                    />
+
+                    <p className="coordinate-hint">
+                        Enter both latitude and longitude to display
+                        your property on the map.
+                    </p>
+
+                    <input
+                        type="number"
                         name="price"
                         placeholder="Price per night"
                         value={formData.price}
@@ -404,22 +427,14 @@ function HostDashboard() {
                         onChange={handleChange}
                     />
 
-                    <button
-                        type="submit"
-                        disabled={submitting}
-                    >
-                        {submitting
-                            ? "Creating..."
-                            : "Create Property"}
+                    <button type="submit" disabled={submitting}>
+                        {submitting ? "Creating..." : "Create Property"}
                     </button>
 
                 </form>
             </div>
 
-            {/* --------------------------------
-                EDIT PROPERTY FORM
-            -------------------------------- */}
-
+            {/* EDIT PROPERTY FORM */}
             {editingId && (
                 <div className="edit-listing-section">
 
@@ -455,6 +470,28 @@ function HostDashboard() {
 
                         <input
                             type="number"
+                            name="latitude"
+                            placeholder="Latitude"
+                            value={editForm.latitude}
+                            onChange={handleEditChange}
+                            min="-90"
+                            max="90"
+                            step="any"
+                        />
+
+                        <input
+                            type="number"
+                            name="longitude"
+                            placeholder="Longitude"
+                            value={editForm.longitude}
+                            onChange={handleEditChange}
+                            min="-180"
+                            max="180"
+                            step="any"
+                        />
+
+                        <input
+                            type="number"
                             name="price"
                             placeholder="Price per night"
                             value={editForm.price}
@@ -480,13 +517,8 @@ function HostDashboard() {
                             onChange={handleEditChange}
                         />
 
-                        <button
-                            type="submit"
-                            disabled={submitting}
-                        >
-                            {submitting
-                                ? "Updating..."
-                                : "Update Property"}
+                        <button type="submit" disabled={submitting}>
+                            {submitting ? "Updating..." : "Update Property"}
                         </button>
 
                         <button
@@ -500,15 +532,10 @@ function HostDashboard() {
                 </div>
             )}
 
-            {/* --------------------------------
-                MY PROPERTIES
-            -------------------------------- */}
-
+            {/* MY PROPERTIES */}
             <div className="my-listings-section">
 
-                <h2>
-                    My Properties ({listings.length})
-                </h2>
+                <h2>My Properties ({listings.length})</h2>
 
                 {loading ? (
 
@@ -516,9 +543,7 @@ function HostDashboard() {
 
                 ) : listings.length === 0 ? (
 
-                    <p>
-                        You haven't created any properties yet.
-                    </p>
+                    <p>You haven't created any properties yet.</p>
 
                 ) : (
 
@@ -530,8 +555,6 @@ function HostDashboard() {
                                 className="listing-card"
                                 key={listing._id}
                             >
-
-                                {/* PROPERTY IMAGE */}
 
                                 <div className="listing-image-wrapper">
 
@@ -562,13 +585,9 @@ function HostDashboard() {
 
                                 </div>
 
-                                {/* PROPERTY DETAILS */}
-
                                 <div className="listing-content">
 
-                                    <h3>
-                                        {listing.title}
-                                    </h3>
+                                    <h3>{listing.title}</h3>
 
                                     <p className="listing-location">
                                         {listing.location}
@@ -587,24 +606,18 @@ function HostDashboard() {
                                         <span> / night</span>
                                     </h4>
 
-                                    {/* EDIT AND DELETE BUTTONS */}
-
                                     <div className="listing-actions">
 
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                handleEditClick(listing)
-                                            }
+                                            onClick={() => handleEditClick(listing)}
                                         >
                                             Edit
                                         </button>
 
                                         <button
                                             type="button"
-                                            onClick={() =>
-                                                handleDeleteListing(listing._id)
-                                            }
+                                            onClick={() => handleDeleteListing(listing._id)}
                                             disabled={deletingId === listing._id}
                                         >
                                             {deletingId === listing._id

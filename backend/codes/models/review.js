@@ -1,24 +1,48 @@
+
 const mongoose = require("mongoose");
-const { timeStamp } = require("node:console");
-const reviewschema = mongoose.Schema({
-    user : {
-        type : mongoose.Schema.Types.ObjectId,
-        ref : "User",
-        required : true
+
+const reviewSchema = new mongoose.Schema({
+
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
     },
-    listing : {
-        type : mongoose.Schema.Types.ObjectId,
-        ref : "Listing",
-        required : true 
+
+    listing: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Listing",
+        required: true
     },
-    rating : {
-        type : Number,
-        min : 1,
-        max : 5
+
+    booking: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Booking",
+        required: true
     },
-    comment : {
-        type : String ,
+
+    rating: {
+        type: Number,
+        required: true,
+        min: 1,
+        max: 5
+    },
+
+    comment: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 1000
     }
-} , {timeStamp : true});
-const Review = mongoose.model("Review",reviewschema);
+
+}, { timestamps: true });
+
+// One review per booking
+reviewSchema.index(
+    { booking: 1 },
+    { unique: true }
+);
+
+const Review = mongoose.model("Review", reviewSchema);
+
 module.exports = Review;

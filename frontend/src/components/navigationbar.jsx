@@ -45,6 +45,8 @@ function Navbar({ onSearch }) {
         localStorage.removeItem("user");
 
         setUser(null);
+        window.dispatchEvent(new Event("auth-change"));
+
         navigate("/login");
     };
 
@@ -98,9 +100,24 @@ function Navbar({ onSearch }) {
 
                 {user ? (
                     <>
+
+                        {/* HOST LINK */}
                         {user.role === "host" && (
-                            <Link to="/host-dashboard" className="navbar-link">
+                            <Link
+                                to="/host-dashboard"
+                                className="navbar-link"
+                            >
                                 Host Dashboard
+                            </Link>
+                        )}
+
+                        {/* GUEST LINK */}
+                        {user.role === "guest" && (
+                            <Link
+                                to="/my-bookings"
+                                className="navbar-link"
+                            >
+                                My Bookings
                             </Link>
                         )}
 
@@ -115,6 +132,7 @@ function Navbar({ onSearch }) {
                         >
                             Logout
                         </button>
+
                     </>
                 ) : (
                     <>
@@ -129,6 +147,7 @@ function Navbar({ onSearch }) {
                 )}
 
             </div>
+
         </nav>
     );
 }
