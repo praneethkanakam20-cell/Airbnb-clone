@@ -265,8 +265,6 @@ https://airbnb-clone-backend-v1xa.onrender.com
 - Build Command: `npm install && npm run build`
 - Publish Directory: `dist`
 
-Production deployment should be considered complete only after verifying API connectivity, CORS, authentication, bookings and reviews.
-
 ---
 
 **Developed by:** Praneeth Kanakam  
