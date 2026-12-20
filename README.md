@@ -253,7 +253,7 @@ Automated test scripts have not yet been configured.
 
 - Root Directory: `backend`
 - Build Command: `npm install`
-- Start Command: `npm start`
+- Start Command: `node server.js`
 
 Backend URL:
 
